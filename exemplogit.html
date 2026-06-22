@@ -1,0 +1,117 @@
+<?php
+// Variáveis que guardam os valores do formulário e o resultado
+$numero1   = "";
+$numero2   = "";
+$operacao  = "";
+$resultado = null;
+$erro      = "";
+
+// Verifica se o formulário foi enviado
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+
+    // Pega os valores enviados pelo formulário
+    $numero1  = $_POST["numero1"];
+    $numero2  = $_POST["numero2"];
+    $operacao = $_POST["operacao"];
+
+    // Validação 1: campos vazios
+    if ($numero1 == "" || $numero2 == "") {
+        $erro = "Preencha os dois campos com números.";
+
+    // Validação 2: verificar se são números
+    } elseif (!is_numeric($numero1) || !is_numeric($numero2)) {
+        $erro = "Digite apenas números nos campos.";
+
+    // Validação 3: operação válida
+    } elseif ($operacao != "+" && $operacao != "-" && $operacao != "*" && $operacao != "/") {
+        $erro = "Escolha uma operação válida.";
+
+    } else {
+
+        // Converte para número decimal
+        $n1 = (float) $numero1;
+        $n2 = (float) $numero2;
+
+        // Faz o cálculo
+        if ($operacao == "+") {
+            $resultado = $n1 + $n2;
+
+        } elseif ($operacao == "-") {
+            $resultado = $n1 - $n2;
+
+        } elseif ($operacao == "*") {
+            $resultado = $n1 * $n2;
+
+        } elseif ($operacao == "/") {
+            // Validação 4: divisão por zero
+            if ($n2 == 0) {
+                $erro = "Não é possível dividir por zero.";
+            } else {
+                $resultado = $n1 / $n2;
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Calculadora</h1>
+
+        <form action="" method="post" id="formulario" novalidate>
+
+            <div class="campo">
+                <label for="numero1">Número 1:</label>
+                <input type="text" id="numero1" name="numero1" value="<?php echo htmlspecialchars($numero1); ?>">
+                <span class="erro-campo" id="erro-numero1"></span>
+            </div>
+
+            <div class="campo">
+                <label for="operacao">Operação:</label>
+                <select id="operacao" name="operacao">
+                    <option value="">-- Escolha --</option>
+                    <option value="+" <?php if ($operacao == "+") echo "selected"; ?>>+ Soma</option>
+                    <option value="-" <?php if ($operacao == "-") echo "selected"; ?>>- Subtração</option>
+                    <option value="*" <?php if ($operacao == "*") echo "selected"; ?>>x Multiplicação</option>
+                    <option value="/" <?php if ($operacao == "/") echo "selected"; ?>>/ Divisão</option>
+                </select>
+                <span class="erro-campo" id="erro-operacao"></span>
+            </div>
+
+            <div class="campo">
+                <label for="numero2">Número 2:</label>
+                <input type="text" id="numero2" name="numero2" value="<?php echo htmlspecialchars($numero2); ?>">
+                <span class="erro-campo" id="erro-numero2"></span>
+            </div>
+
+            <div class="botoes">
+                <button type="submit">Calcular</button>
+                <button type="reset">Limpar</button>
+            </div>
+
+        </form>
+
+        <!-- Mostra resultado ou erro somente após o formulário ser enviado -->
+        <?php if ($_SERVER["REQUEST_METHOD"] == "POST"): ?>
+            <div class="resultado">
+                <?php if ($erro != ""): ?>
+                    <p class="erro-geral"><?php echo $erro; ?></p>
+                <?php else: ?>
+                    <p>Resultado: <strong><?php echo $resultado; ?></strong></p>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
